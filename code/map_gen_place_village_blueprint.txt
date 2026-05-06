@@ -1,0 +1,130 @@
+-- large structures --
+paving = 0.1						--ON-OFF
+paving_type = "dirt"				--STRING --TODO
+paving_clean = 0    				--ON-OFF
+paving_tiles = math.random(3,5)	    --AMOUNT
+
+town = 0.02 						--ON-OFF--multiple villages close together, reinforeced with paving and castle
+town_size = 3						--VALUE
+town_ruined = ruined or damaged	    --ON-OFF --This is not to ruin villages without the art for it ,:)
+town_paving_bonus = 0				--VALUE
+town_camp_bonus = 0				    --VALUE
+town_camp_keep_bonus = 0		    --VALUE
+town_camp_bonus_tiles = 0		    --VALUE
+town_cut_trees_bonus = 0		    --VALUE
+town_bridge_bonus = 0 			    --VALUE
+town_fire_bonus = 0				    --VALUE
+town_fire_bonus_campfire = 0        --VALUE
+
+camp = 0 							--ON-OFF -- little castle (BALANCE THIS ONE), one or multiple outposts
+camp_size = math.random(1,3)		--VALUE
+camp_keep = 0.25					--ON-OFF --some camps still won't have 2+ tiles of camp adjacent generated
+camp_paving_bonus = 0               --VALUE
+camp_walls_bonus = 0				--VALUE
+camp_bridge_bonus = 0				--VALUE
+camp_fire_bonus = 0				    --VALUE
+camp_fire_bonus_campfire            --VALUE
+
+walls = 0.02						--ON-OFF
+
+
+-- bridges --
+bridge = 0 		--ON-OFF-- over river, can be stone or regular, reinforced with paving
+
+wharf = 0 		--ON-OFF
+
+boat = 0		--ON-OFF--TODO docking boat
+
+
+-- misc -- (due to hard placement/ working with them later on)
+cut_trees = 0.5					--ON-OFF
+cut_trees_min_range = 1			--VALUE
+cut_trees_outer_ring_width = 1 	--VALUE
+
+fence = 0						--ON-OFF-- pen, rangery, regular fence --TODO add rangery
+fence_around = 0				--ON-OFF
+fence_around_chance = 0.5 		--CHANCE reduces amount of corners, 1 all valid corners get a fence, 0 means no fence at all
+fence_paddock_count = 1			--AMOUNT
+
+
+-- landscapes --
+big_tree = 0						--ON-OFF
+big_tree_oak = 0					--ON-OFF
+big_tree_dead = 0.05				--CHANCE further increased on bad terrain
+big_tree_circle = 0				    --ON-OFF
+
+pond = 0 							--ON-OFF--pond or oasis
+pond_trees = 0.5					--ON-OFF
+
+grain_farm = 0					    --ON-OFF
+grain_farm_amount = 0.9			    --CHANCE of otherwise fine tiles NOT being discarded
+big_grain_farm = 0.5				--ON-OFF
+small_grain_farm_max_tiles = 7	    --AMOUNT
+grain_windmill_bonus = 0.2          --AMOUNT
+
+mushroom_farm = 0					--ON-OFF
+big_mushroom_farm = 0.15			--ON-OFF
+small_mushroom_farm_max_tiles = math.random(3,5)	--AMOUNT
+
+kelp_farm = 0						--ON-OFF
+big_kelp_farm = 0.2				    --ON-OFF
+small_kelp_farm_max_tiles = math.random(5,6)	--AMOUNT
+
+
+-- buildings --
+lighthouse = 0				    --ON-OFF
+
+windmill = 0					--ON-OFF
+
+dwarven_building = 0			--ON-OFF
+dwarven_building_mine = 1		--ON-OFF
+
+
+-- scattered around settlement --
+torches = 0 				--ON-OFF--TODO
+
+fire = 0					--ON-OFF
+fire_campfire = 0 		    --ON-OFF 0 means allways brazier
+fire_burning = 0			--CHANCE
+fire_brazier_max = 1		--AMOUNT
+
+orcish_flags = 0			--ON-OFF
+orcish_flags_amount = 1.3	--AMOUNT +/- 100%
+
+skulls = 0				    --ON-OFF
+skulls_amount = 1.6		    --AMOUNT +/- 100%
+
+shipwreck = 0				--ON-OFF
+
+
+-- gear --
+altar = 0				--ON-OFF
+altar_dark = 0		    --CHANCE
+
+blacksmith = 0		    --ON-OFF
+blacksmith_gear = 0.2	--CHANCE
+
+hunting_gear = 0		--ON-OFF
+
+fishing_gear = 0		--ON-OFF
+
+storage = 0			    --ON-OFF
+storage_barrel = 0.5	--CHANCE
+storage_big = 0.2		--CHANCE
+
+
+-- small plants --
+desert_plants = 0		--ON-OFF
+
+flowers = 0			    --ON-OFF
+
+water_lilies = 0		--ON-OFF
+
+
+-- monoliths and stones --
+monoliths = 0				--ON-OFF
+monoliths_damaged = 0		--CHANCE --UNUSED
+monoliths_amount = 1.4	    --AMOUNT +/- 100%
+
+rocks = 0					--ON-OFF
+rocks_amount = 1.4		    --AMOUNT +/- 100%

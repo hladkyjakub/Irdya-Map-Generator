@@ -1,0 +1,1 @@
+c=0 for a=1,40 do for b=1,40 do if ihex_distance(a,b) ~= wesnoth.map.distance_between({index_to_coords(a)},{index_to_coords(b)}) then c=c+1 _,x,y,y2 = ihex_distance(a,b) std_print(a,b,ihex_distance(a,b),wesnoth.map.distance_between({index_to_coords(a)},{index_to_coords(b)}),"dx "..x,"dy "..y,"y_part "..y2) end end end print("errorr count:   "..c)

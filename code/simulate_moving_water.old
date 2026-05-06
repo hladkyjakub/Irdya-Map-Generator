@@ -1,0 +1,100 @@
+local function simulate_moving_water()
+	local TAG_HEIGHT = tile_tags_indices["height"]
+	local TAG_WH = tile_tags_indices["water_height"]
+	local TAG_WHCHANGE = tile_tags_indices["water_height_change"]
+	local TAG_SEDIMENT = tile_tags_indices["water_sediment"]
+	local TAG_SDCHANGE = tile_tags_indices["water_sediment_change"]
+	local TAG_HCHANGE = tile_tags_indices["height_change"]
+	local TAG_FLOW = tile_tags_indices["water_flow"]
+	local TAG_RAIN = tile_tags_indices["rain"]
+
+	local tile, water_height, height, sediment, height_difference_sum
+	local falls
+
+	local ab, height_difference
+
+	local outflowing_water
+
+	local water_amount, stream_power, flow_depth, flow_velocity ,sediment_capacity, sediment_flow, erosion
+
+	for water_cycle = 1, water_simulation_iterations do
+
+		for idx = 1, all_tiles_count do --this loop takes 94% of the water simulation
+			tile = iindex(idx)
+			water_height = tile_map[tile + TAG_WH]
+			if water_height == 0 then goto next end
+			height = tile_map[tile + TAG_HEIGHT]
+			sediment = tile_map[tile + TAG_SEDIMENT]
+			height_difference_sum = 0
+
+			falls = {}
+
+			local num_edges = 6 - #adjacent_locations[idx]
+			if num_edges > 0 then --TODO edges
+				--TODO rework, not sure how tho
+				height_difference_sum = height_difference_sum + math.max(0,
+				num_edges * (height + water_height - math.max(height, level_sea_surface)) * (border_drain_map[idx] or 1)
+			)
+			end
+
+			for unused, i in ipairs(adjacent_locations[idx]) do
+				ab = iindex(i)
+				height_difference = height + water_height - tile_map[ab + TAG_HEIGHT] - tile_map[ab + TAG_WH]
+
+				if height_difference > 0 then
+					height_difference_sum = height_difference_sum + height_difference
+					falls[#falls + 1] = {i = i, h = height_difference}
+				end
+			end
+
+			if height_difference_sum > 0 then
+				outflowing_water = math.min(water_height, height_difference_sum / 6) --2 (obvisouly, never give more than you end up with) * 3 --arbitary value, to prevent there&back waves on lakes
+				tile_map[tile + TAG_WHCHANGE] = tile_map[tile + TAG_WHCHANGE] - outflowing_water
+				tile_map[tile + TAG_FLOW] = outflowing_water
+
+				-- local total_sed = 0
+				--TODO add rain erosion (inflow)
+				for iter, f in ipairs(falls) do
+
+					water_amount = outflowing_water * f.h / height_difference_sum
+					stream_power = water_amount^0.5 * f.h^0.6 / 15 --TWEAKABLE 3.8 - 20
+																	--200x120
+					flow_depth = water_height -- or calculate from water_amount
+					flow_velocity = (water_amount / flow_depth)^0.5 * f.h^0.3 -- rough approximation
+					sediment_capacity = flow_velocity^2 * 100/flow_depth --TWEAKABLE 50 - 1000
+					sediment_flow = water_amount > 0 and math.min(water_amount * sediment / water_height, sediment_capacity) or 0
+					erosion = math.min(stream_power, sediment_capacity - sediment_flow) --+ 1 * math.min(0.1,water_amount) -- ... no visible effect rn??? TODO rewise, may need tweaking, may be wrong
+
+					tile_map[iindex(f.i) + TAG_WHCHANGE] = tile_map[iindex(f.i) + TAG_WHCHANGE] + water_amount
+					tile_map[tile + TAG_HCHANGE] = tile_map[tile + TAG_HCHANGE] - erosion
+
+					tile_map[iindex(f.i) + TAG_SDCHANGE] = tile_map[iindex(f.i) + TAG_SDCHANGE] + erosion + sediment_flow
+					tile_map[tile + TAG_SEDIMENT] = tile_map[tile + TAG_SEDIMENT] - sediment_flow
+				end
+
+			end
+
+			::next::
+		end
+
+		for i = 1, all_tiles_count do --this loop takes just 6% of the water simulation
+			local tile = iindex(i)
+			wh = tile_map[tile + TAG_WH]
+			whc = tile_map[tile + TAG_WHCHANGE]
+			rain = tile_map[tile + TAG_RAIN]
+
+			tile_map[tile + TAG_WH] = math.max(wh + whc + rain,0)--evaporation is in rain, don't want negative water level
+			tile_map[tile + TAG_HEIGHT] = tile_map[tile + TAG_HEIGHT] + tile_map[tile + TAG_HCHANGE] --+ tile_map[tile + TAG_SEDIMENT] * 0.01 --this may not be idea way to deposit?
+			tile_map[tile + TAG_SEDIMENT] = tile_map[tile + TAG_SEDIMENT] + tile_map[tile + TAG_SDCHANGE]+ (rain > 0.01 and rain * 20 or 0) -- TODO arbitrary treshold to identify water inflow, also the the amount of sediment should vary depending on map specificics
+
+			if water_cycle ~= water_simulation_iterations then
+				tile_map[tile + TAG_WHCHANGE] = 0
+				tile_map[tile + TAG_SDCHANGE] = 0
+				tile_map[tile + TAG_HCHANGE] = 0
+				tile_map[tile + TAG_FLOW] = 0
+			end
+
+			::continue::
+		end
+	end
+end

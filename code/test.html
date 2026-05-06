@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lua Random Number Calculator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            width: 120px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f8f9ff, #e6eeff);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #e1e8ed;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+        }
+
+        .strength-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .permutation {
+            background: white;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .permutation-title {
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 8px;
+        }
+
+        .range {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 5px 0;
+            border: 1px solid #e9ecef;
+        }
+
+        .code-explanation {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            line-height: 1.6;
+        }
+
+        .explanation {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 1px solid #ffc107;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            color: #856404;
+        }
+
+        .explanation h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .results {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Lua Random Number Calculator</h1>
+
+        <div class="explanation">
+            <h3>How the Algorithm Works:</h3>
+            <p>This Lua code generates random numbers based on a "strength" parameter:</p>
+            <ul>
+                <li><strong>iterations</strong> = floor(strength) + 1 (number of full random() calls)</li>
+                <li><strong>remainder</strong> = strength - iterations (fractional part for weighted contribution)</li>
+                <li>Sums up iterations × random() + remainder × random(), then divides by strength</li>
+            </ul>
+        </div>
+
+        <div class="code-explanation">
+local sum=0
+local iterations=1+math.floor(strength)
+local remainder=strength-iterations
+if iterations>0 then
+    for i=1,iterations do
+        sum=sum+math.random()
+    end
+end
+if remainder~=0 then
+    sum=sum+(math.random()*remainder)
+end
+return sum/strength
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>Min Strength</label>
+                <input type="number" id="minStrength" value="0.5" step="0.1" min="0.1">
+            </div>
+            <div class="control-group">
+                <label>Max Strength</label>
+                <input type="number" id="maxStrength" value="5" step="0.1" min="0.1">
+            </div>
+            <div class="control-group">
+                <label>Step Size</label>
+                <input type="number" id="stepSize" value="0.5" step="0.1" min="0.1">
+            </div>
+            <button onclick="calculate()">Calculate Ranges</button>
+        </div>
+
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        function luaRandom(min = 0, max = 1) {
+            return min + Math.random() * (max - min);
+        }
+
+        function calculateLuaFunction(strength, randomValues) {
+            let sum = 0;
+            let iterations = 1 + Math.floor(strength);
+            let remainder = strength - iterations;
+
+            let randomIndex = 0;
+
+            if (iterations > 0) {
+                for (let i = 1; i <= iterations; i++) {
+                    sum += randomValues[randomIndex++] || 0;
+                }
+            }
+
+            if (remainder !== 0) {
+                sum += (randomValues[randomIndex] || 0) * remainder;
+            }
+
+            return sum / strength;
+        }
+
+        function generateRandomValues(iterations, remainder, minVals, maxVals) {
+            const values = [];
+            const totalCalls = iterations + (remainder !== 0 ? 1 : 0);
+
+            for (let i = 0; i < totalCalls; i++) {
+                const min = i < minVals.length ? minVals[i] : (minVals.length > 0 ? minVals[minVals.length - 1] : 0);
+                const max = i < maxVals.length ? maxVals[i] : (maxVals.length > 0 ? maxVals[maxVals.length - 1] : 1);
+                values.push(luaRandom(min, max));
+            }
+
+            return values;
+        }
+
+        function calculate() {
+            const minStrength = parseFloat(document.getElementById('minStrength').value);
+            const maxStrength = parseFloat(document.getElementById('maxStrength').value);
+            const stepSize = parseFloat(document.getElementById('stepSize').value);
+
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+
+            for (let strength = minStrength; strength <= maxStrength; strength += stepSize) {
+                strength = Math.round(strength * 10) / 10; // Round to avoid floating point issues
+
+                const iterations = 1 + Math.floor(strength);
+                const remainder = strength - iterations;
+
+                const resultCard = document.createElement('div');
+                resultCard.className = 'result-card';
+
+                const strengthTitle = document.createElement('div');
+                strengthTitle.className = 'strength-title';
+                strengthTitle.textContent = `Strength: ${strength}`;
+                resultCard.appendChild(strengthTitle);
+
+                // Add algorithm details
+                const details = document.createElement('div');
+                details.style.textAlign = 'center';
+                details.style.marginBottom = '15px';
+                details.style.fontSize = '14px';
+                details.style.color = '#666';
+                details.innerHTML = `Iterations: ${iterations}, Remainder: ${remainder.toFixed(3)}`;
+                resultCard.appendChild(details);
+
+                // 4 permutations: (min1,max1) × (min2,max2) where each can be 0 or 1
+                const permutations = [
+                    { name: 'All Min (0,0)', minVals: [0, 0], maxVals: [0, 0] },
+                    { name: 'Min,Max (0,1)', minVals: [0, 1], maxVals: [0, 1] },
+                    { name: 'Max,Min (1,0)', minVals: [1, 0], maxVals: [1, 0] },
+                    { name: 'All Max (1,1)', minVals: [1, 1], maxVals: [1, 1] }
+                ];
+
+                permutations.forEach(perm => {
+                    const permDiv = document.createElement('div');
+                    permDiv.className = 'permutation';
+
+                    const title = document.createElement('div');
+                    title.className = 'permutation-title';
+                    title.textContent = perm.name;
+                    permDiv.appendChild(title);
+
+                    // Calculate min and max possible values
+                    const minValues = generateRandomValues(iterations, remainder, perm.minVals, perm.minVals);
+                    const maxValues = generateRandomValues(iterations, remainder, perm.maxVals, perm.maxVals);
+
+                    const minResult = calculateLuaFunction(strength, minValues);
+                    const maxResult = calculateLuaFunction(strength, maxValues);
+
+                    const range = document.createElement('div');
+                    range.className = 'range';
+                    range.textContent = `Range: ${minResult.toFixed(6)} to ${maxResult.toFixed(6)}`;
+                    permDiv.appendChild(range);
+
+                    resultCard.appendChild(permDiv);
+                });
+
+                resultsDiv.appendChild(resultCard);
+            }
+        }
+
+        // Calculate initial results
+        calculate();
+    </script>
+</body>
+</html>

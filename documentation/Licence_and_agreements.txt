@@ -1,0 +1,20 @@
+This document is a list of agreements and licenses for the "map_generator". Should contain all relevant information about assets used that does not belong to the "Battle for Wesnoth" project itself or that was not created by myself (Durzi).
+
+--<<Sound files
+
+	
+-->>Sound files
+
+--<<Image files
+
+-->>Image files
+
+--<<Code
+
+-->>Code
+
+--<<Communicated agreements (with other mod authors)
+	
+-->>Communicated agreements (from other mod authors)
+
+
